@@ -20,3 +20,5 @@ Ship an ESM library and CLI for keyless spot and linear perpetual depth comparis
 ## Execution details
 
 Reserve two open-order slots before sending the buy and recheck one slot before the hedge. Reprice both instruments inside the approved IOC limits on live entry. Persist each actual client tag, including SDK-generated prefixes. Resume acknowledged attempts by querying their venue order IDs. An intent without acknowledgement requires manual reconciliation. Known unmatched size yields a sell IOC recovery proposal with a fresh book and a reduce-only instruction for perpetuals.
+
+Use Coinbase Global Derivatives for linear perpetuals and Advanced Trade for spot. Apply instrument tier ticks at the rounded price. Resolve the Hyperliquid BTC, ETH and SOL spot display names to UBTC, UETH and USOL through public metadata. Verify all twenty venue/market combinations and all ten SDKs' order attribution against loopback HTTP fixtures.
