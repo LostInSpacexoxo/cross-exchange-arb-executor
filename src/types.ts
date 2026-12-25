@@ -1,5 +1,16 @@
-export const SUPPORTED_EXCHANGES = ['gateio','kucoin','coinbase','hyperliquid','kraken','htx','binance','bybit','okx','bitget'] as const;
-export type Exchange = typeof SUPPORTED_EXCHANGES[number];
+export const SUPPORTED_EXCHANGES = [
+  'gateio',
+  'kucoin',
+  'coinbase',
+  'hyperliquid',
+  'kraken',
+  'htx',
+  'binance',
+  'bybit',
+  'okx',
+  'bitget',
+] as const;
+export type Exchange = (typeof SUPPORTED_EXCHANGES)[number];
 export type Market = 'spot' | 'perp';
 export type Side = 'buy' | 'sell';
 export type Level = [price: string, baseQuantity: string];
@@ -11,6 +22,7 @@ export interface Book {
   bids: Level[];
   asks: Level[];
   tick: string;
+  priceTiers?: { from: string; tick: string }[];
   step: string;
   minQty: string;
   minUsd: string;
@@ -31,7 +43,9 @@ export interface Settings {
   maxOpenOrders: number;
   maxNotionalUsd: number;
 }
-export type ScanOptions = Partial<Omit<Settings,'fees'>> & { fees?: Partial<Record<Exchange,number>> };
+export type ScanOptions = Partial<Omit<Settings, 'fees'>> & {
+  fees?: Partial<Record<Exchange, number>>;
+};
 export interface Opportunity {
   buy: Exchange;
   sell: Exchange;
@@ -41,7 +55,10 @@ export interface Opportunity {
   netBps: string;
   netUsd: string;
 }
-export interface Leg extends Omit<Book,'asks'|'bids'> { side: Side; price: string }
+export interface Leg extends Omit<Book, 'asks' | 'bids'> {
+  side: Side;
+  price: string;
+}
 export interface Plan {
   id: string;
   settings: Settings;
@@ -56,8 +73,16 @@ export interface ScanResult {
   unavailable: Exchange[];
   opportunities: Opportunity[];
 }
-export interface Order { side: Side; price: string; quantity: string; tag: string }
-export interface Acknowledgement { id: string; filled?: string }
+export interface Order {
+  side: Side;
+  price: string;
+  quantity: string;
+  tag: string;
+}
+export interface Acknowledgement {
+  id: string;
+  filled?: string;
+}
 export interface Trader {
   createTag?(): string;
   openCount(cap: number): Promise<number>;

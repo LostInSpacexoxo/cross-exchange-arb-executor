@@ -11,14 +11,34 @@ import * as bitget from './bitget.js';
 import type { Exchange, Leg, Settings } from '../types.js';
 import { check } from '../settings.js';
 
-const venues = {gateio,kucoin,coinbase,hyperliquid,kraken,htx,binance,bybit,okx,bitget};
-const traceFlags = ['GATETRACE','KUCOINTRACE','CBTRACE','KRAKENTRACE','HTXTRACE','BYBITTRACE','BITGETTRACE','NODE_DEBUG','DEBUG'];
-const tracing = () => traceFlags.some(name => Boolean(process.env[name]));
+const venues = { gateio, kucoin, coinbase, hyperliquid, kraken, htx, binance, bybit, okx, bitget };
+const traceFlags = [
+  'GATETRACE',
+  'KUCOINTRACE',
+  'CBTRACE',
+  'KRAKENTRACE',
+  'HTXTRACE',
+  'BYBITTRACE',
+  'BITGETTRACE',
+  'NODE_DEBUG',
+  'DEBUG',
+];
+const tracing = () => traceFlags.some((name) => Boolean(process.env[name]));
 const startedWithTracing = tracing();
 export function trader(leg: Leg) {
-  check(!startedWithTracing && !tracing(),'Disable SDK and Node debug tracing before live execution');
+  check(
+    !startedWithTracing && !tracing(),
+    'Disable SDK and Node debug tracing before live execution',
+  );
   return venues[leg.exchange].trader(leg);
 }
 export function snapshot(exchange: Exchange, s: Settings) {
-  return venues[exchange].snapshot({exchange,symbol:s.symbol,base:s.symbol.split('/')[0],spot:s.market==='spot',market:s.market,at:Date.now()});
+  return venues[exchange].snapshot({
+    exchange,
+    symbol: s.symbol,
+    base: s.symbol.split('/')[0],
+    spot: s.market === 'spot',
+    market: s.market,
+    at: Date.now(),
+  });
 }
