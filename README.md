@@ -75,6 +75,25 @@ These are configurable fee assumptions in bps. Use `--fee-bps venue=N` once per 
 
 ## Observed CLI output
 
+Live keyless 10-exchange scans (production public order books, no credentials required):
+
+```sh
+cross-exchange-arb-executor scan --symbol BTC/USDT --market spot --notional-usd 250 --min-edge-bps 0
+```
+
+```json
+{"symbol":"BTC/USDT","market":"spot","venues":["gateio","kucoin","coinbase","hyperliquid","kraken","htx","binance","bybit","okx","bitget"],"unavailable":[],"opportunities":[]}
+```
+
+```sh
+cross-exchange-arb-executor scan --symbol BTC/USDT --market perp --notional-usd 250 --min-edge-bps 0
+```
+
+```json
+{"symbol":"BTC/USDT","market":"perp","venues":["gateio","kucoin","coinbase","hyperliquid","kraken","htx","binance","bybit","okx","bitget"],"unavailable":[],"opportunities":[]}
+```
+
+
 From a built checkout, these commands use the offline suite's loopback HTTP server. The published SDKs read deterministic test books. The prices below are fixture prices.
 
 ```sh
