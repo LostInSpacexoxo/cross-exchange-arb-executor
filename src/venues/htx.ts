@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { SpotClient, FuturesClient } from '@siebly/htx-api';
 import { book, credentials, env, network, increment, units, exact, filled, only, countPage, orderId, type Context } from './common.js';
 import type { Leg, Trader } from '../types.js';
@@ -18,12 +19,13 @@ export function trader(leg: Leg): Trader {
   if (leg.market === 'spot') {
     const c = new SpotClient(keys,network), account = env('HTX_ACCOUNT_ID');
     return {
+      createTag:() => c.generateNewOrderID(),
       async openCount(cap) {
         const size = Math.min(cap,500);
         return countPage((await c.getOpenOrders({'account-id':account,symbol,size})).data,size,cap);
       },
       async submit(o) {
-        const r = await c.submitOrder({'account-id':account,symbol,type:o.side==='buy'?'buy-ioc':'sell-ioc',amount:o.quantity,price:o.price});
+        const r = await c.submitOrder({'client-order-id':o.tag,'account-id':account,symbol,type:o.side==='buy'?'buy-ioc':'sell-ioc',amount:o.quantity,price:o.price});
         return {id:orderId(r.data)};
       },
       async fill(id) {
@@ -35,9 +37,10 @@ export function trader(leg: Leg): Trader {
   }
   const c = new FuturesClient(keys,network);
   return {
+    createTag:() => String(randomInt(1,2**47)),
     async openCount() {return (await c.getLinearSwapIsolatedOpenOrders({contract_code:symbol})).data.total_size;},
     async submit(o) {
-      const r = await c.submitLinearSwapIsolatedOrder({contract_code:symbol,volume:exact(units(o.quantity,leg)),direction:o.side,price:o.price,lever_rate:1,offset:'open',order_price_type:'ioc'});
+      const r = await c.submitLinearSwapIsolatedOrder({client_order_id:Number(o.tag),contract_code:symbol,volume:exact(units(o.quantity,leg)),direction:o.side,price:o.price,lever_rate:1,offset:'open',order_price_type:'ioc'});
       return {id:orderId(r.data.order_id_str)};
     },
     async fill(id) {

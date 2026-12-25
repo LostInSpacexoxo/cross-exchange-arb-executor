@@ -27,7 +27,7 @@ test('plan rounds common size to the intersection of both lot grids', () => {
   assert.equal(p.sell.price, '15.9');
 });
 test('caps, minimums, IOC edge and insufficient depth fail closed', () => {
-  for (const patch of [{maxNotionalUsd: 109}, {maxSlippageBps: 5}, {minEdgeBps: 4000}])
+  for (const patch of [{maxNotionalUsd: 109}, {maxOpenOrders:1}, {maxSlippageBps: 5}, {minEdgeBps: 4000}])
     assert.throws(() => buildPlan(books, {...opts, ...patch}));
   assert.throws(() => settings({maxOpenOrders: 0}));
   assert.throws(() => buildPlan([{...books[0], minUsd:'200'}, books[1]], opts));

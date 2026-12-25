@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { RestClient } from '@siebly/hyperliquid-api';
 import { book, env, increment, network, only, orderId, decimal, exact, type Context } from './common.js';
 import { check } from '../settings.js';
@@ -22,9 +23,10 @@ export async function snapshot(c: Context) {
 export function trader(leg: Leg): Trader {
   const c = new RestClient({privateKey:env('HYPERLIQUID_PRIVATE_KEY')},network);
   return {
+    createTag:() => '0x'+randomBytes(16).toString('hex'),
     async openCount() {return (await c.getOpenOrders()).length;},
     async submit(o) {
-      const r = await c.submitLimitOrder({symbol:leg.instrument,side:o.side,size:o.quantity,price:o.price,timeInForce:'IOC',clientOrderId:'0x'+o.tag});
+      const r = await c.submitLimitOrder({symbol:leg.instrument,side:o.side,size:o.quantity,price:o.price,timeInForce:'IOC',clientOrderId:o.tag});
       check(r.status === 'ok','Unconfirmed order');
       const status = r.response.data.statuses[0];
       if ('filled' in status) return {id:orderId(status.filled.oid),filled:decimal(status.filled.totalSz,true).toFixed()};

@@ -1,5 +1,5 @@
 import { RestClientV5 } from 'bybit-api';
-import { book, credentials, network, only, orderId, type Context } from './common.js';
+import { book, credentials, network, orderId, type Context } from './common.js';
 import { check } from '../settings.js';
 import type { Leg, Trader } from '../types.js';
 

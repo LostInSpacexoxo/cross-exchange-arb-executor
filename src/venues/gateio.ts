@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { RestClient } from 'gateio-api';
 import { Decimal as D } from 'decimal.js';
 import { book, credentials, increment, network, decimal, units, exact, filled, countPage, orderId, type Context } from './common.js';
@@ -22,12 +23,13 @@ export function trader(leg: Leg): Trader {
   const client = new RestClient(credentials('gateio'),network);
   const symbol = leg.instrument;
   if (leg.market === 'spot') return {
+    createTag:() => 't-'+randomBytes(12).toString('hex'),
     async openCount(cap) {
       const limit = Math.min(cap,100);
       return countPage(await client.getSpotOrders({currency_pair:symbol,status:'open',limit}),limit,cap);
     },
     async submit(o) {
-      const r = await client.submitSpotOrder({currency_pair:symbol,type:'limit',account:'spot',side:o.side,amount:o.quantity,price:o.price,time_in_force:'ioc',text:'t-'+o.tag.slice(0,24)});
+      const r = await client.submitSpotOrder({currency_pair:symbol,type:'limit',account:'spot',side:o.side,amount:o.quantity,price:o.price,time_in_force:'ioc',text:o.tag});
       return {id:orderId(r.id)};
     },
     async fill(id) {
@@ -38,12 +40,13 @@ export function trader(leg: Leg): Trader {
     cancel: id => client.cancelSpotOrder({order_id:id,currency_pair:symbol}),
   };
   return {
+    createTag:() => 't-'+randomBytes(12).toString('hex'),
     async openCount(cap) {
       const limit = Math.min(cap,100);
       return countPage(await client.getFuturesOrders({settle:'usdt',contract:symbol,status:'open',limit}),limit,cap);
     },
     async submit(o) {
-      const r = await client.submitFuturesOrder({settle:'usdt',contract:symbol,size:exact(units(o.quantity,leg))*(o.side==='buy'?1:-1),price:o.price,tif:'ioc',text:'t-'+o.tag.slice(0,24)});
+      const r = await client.submitFuturesOrder({settle:'usdt',contract:symbol,size:exact(units(o.quantity,leg))*(o.side==='buy'?1:-1),price:o.price,tif:'ioc',text:o.tag});
       return {id:orderId(r.id)};
     },
     async fill(id) {

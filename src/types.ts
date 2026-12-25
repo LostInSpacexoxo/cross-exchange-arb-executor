@@ -59,6 +59,7 @@ export interface ScanResult {
 export interface Order { side: Side; price: string; quantity: string; tag: string }
 export interface Acknowledgement { id: string; filled?: string }
 export interface Trader {
+  createTag?(): string;
   openCount(cap: number): Promise<number>;
   submit(order: Order): Promise<Acknowledgement>;
   /** Only a terminal cumulative fill permits a hedge. */

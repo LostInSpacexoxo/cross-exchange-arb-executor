@@ -21,13 +21,14 @@ export function trader(leg: Leg): Trader {
   if (leg.market === 'spot') {
     const c = new CBAdvancedTradeClient(keys,network);
     return {
+      createTag:() => c.generateNewOrderId(),
       async openCount(cap) {
         const r = await c.getOrders({product_ids:[symbol],order_status:['OPEN','PENDING','QUEUED','CANCEL_QUEUED'],limit:Math.min(cap,100)});
         check(typeof r.has_next === 'boolean','Unknown pagination');
         return r.has_next ? cap : r.orders.length;
       },
       async submit(o) {
-        const r = await c.submitOrder({product_id:symbol,side:o.side==='buy'?'BUY':'SELL',order_configuration:{sor_limit_ioc:{base_size:o.quantity,limit_price:o.price}}});
+        const r = await c.submitOrder({client_order_id:o.tag,product_id:symbol,side:o.side==='buy'?'BUY':'SELL',order_configuration:{sor_limit_ioc:{base_size:o.quantity,limit_price:o.price}}});
         check(r.success,'Order rejected');
         return {id:orderId(r.success_response?.order_id)};
       },
@@ -41,9 +42,10 @@ export function trader(leg: Leg): Trader {
   }
   const c = new CBAdvancedTradeGlobalClient(keys,network);
   return {
+    createTag:() => c.generateNewOrderId(),
     async openCount() {return (await c.getOpenOrdersByInstrument({instrument_name:symbol})).length;},
     async submit(o) {
-      const params = {instrument_name:symbol,amount:exact(o.quantity),price:exact(o.price),type:'limit',time_in_force:'immediate_or_cancel'} as const;
+      const params = {label:o.tag,instrument_name:symbol,amount:exact(o.quantity),price:exact(o.price),type:'limit',time_in_force:'immediate_or_cancel'} as const;
       const r = o.side==='buy' ? await c.submitBuy(params) : await c.submitSell(params);
       return {id:orderId(r.order.order_id)};
     },

@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { SpotClient, DerivativesClient } from '@siebly/kraken-api';
 import { book, credentials, network, increment, exact, units, filled, only, orderId, type Context } from './common.js';
 import { check } from '../settings.js';
@@ -22,9 +23,10 @@ export function trader(leg: Leg): Trader {
   if (leg.market === 'spot') {
     const c = new SpotClient(keys,network);
     return {
+      createTag:() => randomBytes(9).toString('hex'),
       async openCount() {return Object.keys((await c.getOpenOrders()).result.open).length;},
       async submit(o) {
-        const r = await c.submitOrder({pair:symbol,type:o.side,ordertype:'limit',volume:o.quantity,price:o.price,timeinforce:'IOC',cl_ord_id:o.tag.slice(0,18)});
+        const r = await c.submitOrder({pair:symbol,type:o.side,ordertype:'limit',volume:o.quantity,price:o.price,timeinforce:'IOC',cl_ord_id:o.tag});
         return {id:orderId(r.result.txid[0])};
       },
       async fill(id) {

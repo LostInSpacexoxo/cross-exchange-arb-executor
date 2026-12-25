@@ -3,6 +3,8 @@ export function check(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 export function settings(input: ScanOptions = {}): Settings {
+  const fields = ['exchanges','symbol','market','notionalUsd','fees','slippageBps','minEdgeBps','limitBufferBps','maxSlippageBps','maxOpenOrders','maxNotionalUsd'];
+  check(Object.keys(input).every(k => fields.includes(k)),'Unsupported scan option');
   const spot = input.market !== 'perp';
   const s = {
     exchanges: [...SUPPORTED_EXCHANGES], symbol: 'BTC/USDT', market: 'spot' as const,

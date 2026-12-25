@@ -63,6 +63,7 @@ function makeLeg(book: Book, side: Side, worst: D, s: Settings): Leg | undefined
 }
 export function buildPlan(books: Book[], s: Settings): Plan {
   check(s.notionalUsd <= s.maxNotionalUsd, 'Target exceeds notional cap');
+  check(s.maxOpenOrders >= 2, 'Open-order cap must accommodate both planned legs');
   const plans: Plan[] = [];
   for (const o of opportunities(books,s)) {
     const a = books.find(b => b.exchange === o.buy)!, b = books.find(b => b.exchange === o.sell)!;
@@ -80,4 +81,13 @@ export function buildPlan(books: Book[], s: Settings): Plan {
   plans.sort((a,b) => new D(b.netBps).cmp(a.netBps));
   check(plans.length, 'No executable pair meets depth, minimums, IOC edge and hard caps');
   return plans[0];
+}
+export function flattenPlan(book: Book, residual: D, s: Settings) {
+  const size = roundDown(residual,book.step);
+  const sale = depth(book.bids,size);
+  if (!sale || size.isZero()) return;
+  const leg = makeLeg(book,'sell',sale.worst,s);
+  if (!leg || !meetsMinimum(leg,size) || size.mul(leg.price).gt(s.maxNotionalUsd)) return;
+  return { exchange:leg.exchange, instrument:leg.instrument, side:leg.side, quantity:size.toFixed(),
+    limitPrice:leg.price, timeInForce:'IOC' as const, reduceOnly:leg.market==='perp', dust:residual.minus(size).toFixed() };
 }

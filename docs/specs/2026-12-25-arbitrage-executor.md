@@ -16,3 +16,7 @@ Ship an ESM library and CLI for keyless spot and linear perpetual depth comparis
 - All ten SDK adapters fetch depth and instrument rules. CLI scan, watch, plan and execute and typed library exports work from installed packages.
 - Offline fixtures exercise market conversion, fee and depth arithmetic, caps, rounding, journal replay, broker attribution and two-leg IOC handling through local HTTP.
 - Verify with typecheck, build, offline tests and packed/git consumer smoke tests. Provide an opt-in all-venue live public scan script. Do not contact production during development.
+
+## Execution details
+
+Reserve two open-order slots before sending the buy and recheck one slot before the hedge. Reprice both instruments inside the approved IOC limits on live entry. Persist each actual client tag, including SDK-generated prefixes. Resume acknowledged attempts by querying their venue order IDs. An intent without acknowledgement requires manual reconciliation. Known unmatched size yields a sell IOC recovery proposal with a fresh book and a reduce-only instruction for perpetuals.

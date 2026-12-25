@@ -1,5 +1,5 @@
 import { MainClient, USDMClient } from 'binance';
-import { book, credentials, decimal, network, exact, only, orderId, type Context } from './common.js';
+import { book, credentials, decimal, network, exact, orderId, type Context } from './common.js';
 import { check } from '../settings.js';
 import type { Leg, Trader } from '../types.js';
 
@@ -21,10 +21,10 @@ export function trader(leg: Leg): Trader {
   const keys = {api_key:apiKey,api_secret:apiSecret};
   const c = leg.market === 'spot' ? new MainClient(keys,network) : new USDMClient(keys,network);
   return {
+    createTag:() => c.generateNewOrderId(),
     async openCount() {return (await (c instanceof MainClient ? c.getOpenOrders({symbol}) : c.getAllOpenOrders({symbol}))).length;},
     async submit(o) {
-      // Omitting newClientOrderId lets the SDK generate its venue-specific broker prefix.
-      const params = {symbol,side:o.side==='buy'?'BUY':'SELL',type:'LIMIT',timeInForce:'IOC',quantity:exact(o.quantity),price:exact(o.price)} as const;
+      const params = {symbol,newClientOrderId:o.tag,side:o.side==='buy'?'BUY':'SELL',type:'LIMIT',timeInForce:'IOC',quantity:exact(o.quantity),price:exact(o.price)} as const;
       const r = c instanceof MainClient ? await c.submitNewOrder(params) : await c.submitNewOrder(params);
       return {id:orderId(r.orderId)};
     },
